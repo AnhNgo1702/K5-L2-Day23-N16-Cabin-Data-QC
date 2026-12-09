@@ -1,0 +1,7 @@
+﻿nhom_ky_nang,buoi,diem_1_den_3,bang_chung (1 câu),viec_cu_the_truoc_Day24
+"Thu thập (theo yêu cầu, theo lỗi model, dataset công khai)",Day 16,2,Ô 4 phân tích phiếu đồng ý và ma trận phủ CAB-B01 để quyết định lô Hold.,Liệt kê 3 ô ma trận còn thiếu và cách thu thêm clip.
+Synthetic & domain gap,Day 17–18,,"Vắng có phép (khám nghĩa vụ), không tự chấm.",Học bù synthetic và domain gap.
+Pipeline & active learning,Day 19,,"Vắng có phép (khám nghĩa vụ), không tự chấm.",Học bù pipeline và active learning.
+Road elements & SVM,Day 20,3,"Nhiều commit ở repo Day 20 nhóm 06 (guideline, gán clip_226, IAA, gold report, quyết định Hold).",Tóm tắt 3 dòng điều rút ra từ IAA.
+Gán nhãn DMS & OMS,Day 21–22,3,"Gán clip c3 (Day 21); sửa pose L/R, điền QC form, viết mục 4 báo cáo nhóm (Day 22).",Mở lại 3 cờ lô CAB-B01 bằng `xem.py`.
+"Cabin: thu, đồng ý, script QC",Day 23,3,"Viết Ô 4 khớp report 72 cờ, quyết định Hold, merge nhánh cả nhóm vào `main`.",Soát lại Ô 4 sau khi kiểm thêm mẫu ngoài cờ.
