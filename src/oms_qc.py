@@ -203,30 +203,26 @@ def kiem_oms_nang_cao(L, flag):
         persons = [a for a in anns if ten[a["category_id"]] == "person"]
         cseats = [a for a in anns if ten[a["category_id"]] == "child_seat"]
 
+        # Xác định các person đã thuộc nhóm vi phạm trung_ghe để tránh bắn trùng seat_theo_hong.
+        by_seat = {}
         for p in persons:
-            at = p.get("attributes", {})
-            seat = at.get("seat")
-            pose = L["pose"].get(p["id"], {})
+            s = p.get("attributes", {}).get("seat")
+            if s:
+                by_seat.setdefault(s, []).append(p)
+        dup_seat_pids = set()
+        for ps in by_seat.values():
+            ages = {p.get("attributes", {}).get("age") or "chua_gan" for p in ps}
+            if len(ps) > 1 and not (len(ps) == 2 and ages == {"adult", "child"}):
+                dup_seat_pids.update(p["id"] for p in ps)
 
-            s_hip = _hip_seat(pose, vung)
-            if s_hip and seat and s_hip != seat:
-                flag(
-                    "oms", img, f"ann={p['id']}", "seat_theo_hong", "tb", "Bài 1 × Bài 4",
-                    f"gán seat={seat} nhưng trung điểm hông (12-13) thuộc {s_hip}",
-                )
-
-            if at.get("belt") == "fastened" and _shoulders_hidden(pose):
-                flag(
-                    "oms", img, f"ann={p['id']}", "belt_khong_can_cu", "tb", "Bài 1",
-                    f"ghế {seat} belt=fastened nhưng cả hai vai (6,7) không Visible",
-                )
-
+        ghe_tre_lech_pids = set()
         for cs in cseats:
             cs_seat = cs.get("attributes", {}).get("seat")
             inside = [p for p in persons if _person_in_box(p["bbox"], cs["bbox"])]
             for p in inside:
                 p_seat = p.get("attributes", {}).get("seat")
                 if p_seat and cs_seat and p_seat != cs_seat:
+                    ghe_tre_lech_pids.add(p["id"])
                     flag(
                         "oms", img, f"ann={p['id']};{cs['id']}", "ghe_tre_lech", "tb", "Bài 1",
                         f"person #{p['id']} ({p_seat}) nằm trong child_seat #{cs['id']} ({cs_seat})",
@@ -240,4 +236,28 @@ def kiem_oms_nang_cao(L, flag):
                 flag(
                     "oms", img, f"ann={cs['id']}", "ghe_tre_khong_tre", "thap", "Bài 1",
                     f"child_seat #{cs['id']} ({cs_seat}) không có nhãn trẻ (mức thấp, cần mở ảnh kiểm)",
+                )
+
+        for p in persons:
+            at = p.get("attributes", {})
+            seat = at.get("seat")
+            pose = L["pose"].get(p["id"], {})
+
+            s_hip = _hip_seat(pose, vung)
+            if (
+                s_hip
+                and seat
+                and s_hip != seat
+                and p["id"] not in dup_seat_pids
+                and p["id"] not in ghe_tre_lech_pids
+            ):
+                flag(
+                    "oms", img, f"ann={p['id']}", "seat_theo_hong", "tb", "Bài 1 × Bài 4",
+                    f"gán seat={seat} nhưng trung điểm hông (12-13) thuộc {s_hip}",
+                )
+
+            if at.get("belt") == "fastened" and _shoulders_hidden(pose):
+                flag(
+                    "oms", img, f"ann={p['id']}", "belt_khong_can_cu", "tb", "Bài 1",
+                    f"ghế {seat} belt=fastened nhưng cả hai vai (6,7) không Visible",
                 )

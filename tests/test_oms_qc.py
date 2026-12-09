@@ -192,10 +192,10 @@ class OmsUnitTest(unittest.TestCase):
             [
                 {"id": 1, "category_id": 1, "bbox": [800, 450, 100, 100],
                  "attributes": {"seat": "S1", "age": "adult", "belt": "fastened"}},
-                {"id": 2, "category_id": 1, "bbox": [800, 450, 100, 100],
-                 "attributes": {"seat": "S1", "age": "adult", "belt": "fastened"}},
-                {"id": 3, "category_id": 1, "bbox": [800, 450, 100, 100],
-                 "attributes": {"seat": "S1", "age": "adult", "belt": "fastened"}},
+                {"id": 2, "category_id": 1, "bbox": [180, 450, 100, 100],
+                 "attributes": {"seat": "S2", "age": "adult", "belt": "fastened"}},
+                {"id": 3, "category_id": 1, "bbox": [250, 130, 100, 100],
+                 "attributes": {"seat": "S5", "age": "adult", "belt": "fastened"}},
                 {"id": 4, "category_id": 1, "bbox": [595, 200, 80, 100],
                  "attributes": {"seat": "S5", "age": "child", "belt": "unknown"}},
                 {"id": 5, "category_id": 2, "bbox": [590, 175, 90, 155],
@@ -215,6 +215,33 @@ class OmsUnitTest(unittest.TestCase):
                 ("ann=6", "ghe_tre_khong_tre"),
             })
 
+    def test_bonus_seat_theo_hong_deduplication(self):
+        # 2 adults both labeled S1 (trung_ghe), second one's hip is in S4 -> suppressed
+        # plus solo adult labeled S4 whose hip is in S1 -> still flagged
+        p2_pose = _full_pose(x_l=600, x_r=660)
+        p2_pose[12] = _pt(660, 300)
+        p2_pose[13] = _pt(600, 300)
+
+        p3_pose = _full_pose(x_l=900, x_r=960)
+        p3_pose[12] = _pt(960, 500)
+        p3_pose[13] = _pt(900, 500)
+
+        lot = self._lot(
+            [
+                {"id": 1, "category_id": 1, "bbox": [850, 450, 100, 100],
+                 "attributes": {"seat": "S1", "age": "adult", "belt": "fastened"}},
+                {"id": 2, "category_id": 1, "bbox": [600, 150, 100, 100],
+                 "attributes": {"seat": "S1", "age": "adult", "belt": "fastened"}},
+                {"id": 3, "category_id": 1, "bbox": [850, 450, 100, 100],
+                 "attributes": {"seat": "S4", "age": "adult", "belt": "fastened"}},
+            ],
+            poses={2: p2_pose, 3: p3_pose},
+        )
+        with patch.object(qc, "FLAGS", []):
+            qc.tuychon_oms_nang_cao(lot)
+            self.assertEqual([(f["vi_tri"], f["quy_tac"]) for f in qc.FLAGS],
+                             [("ann=3", "seat_theo_hong")])
+
 
 class OmsIntegrationCabL01Test(unittest.TestCase):
     def test_cab_l01_oms_recall_and_precision(self):
@@ -228,13 +255,14 @@ class OmsIntegrationCabL01Test(unittest.TestCase):
             qc.todo6_bai2_mat_na(L)
             qc.todo7_bai4_pose(L)
             qc.tuychon_oms_nang_cao(L)
-            loi, _, bat, tong_loi, dung, nham, nham_bay, _, _ = grade.cham(qc.FLAGS, truth)
+            loi, _, bat, tong_loi, dung, nham, nham_bay, nham_khac, _ = grade.cham(qc.FLAGS, truth)
 
         self.assertEqual(dung[grade.BAT_BUOC], tong_loi[grade.BAT_BUOC])
         self.assertEqual(tong_loi[grade.BAT_BUOC], 7)
         self.assertEqual(nham[grade.BAT_BUOC], 0)
         self.assertEqual(dung[grade.DIEM_CONG], tong_loi[grade.DIEM_CONG])
         self.assertEqual(tong_loi[grade.DIEM_CONG], 3)
+        self.assertEqual(nham_khac[("oms", "seat_theo_hong")], 0)
         self.assertNotIn("CAB-L01-027", nham_bay)
 
 
