@@ -1,0 +1,7 @@
+nhom_ky_nang,buoi,diem_1_den_3,bang_chung (1 câu),viec_cu_the_truoc_Day24
+"Thu thập (theo yêu cầu, theo lỗi model, dataset công khai)",Day 16,2,"Đã có repo nhóm Day 16 (bayvai20kg/K5-L23-DAY16-VuGiaKhang-2A202604069) cho phần thu thập dữ liệu",Ôn lại tiêu chí thu thập theo lỗi model và đối chiếu phần đóng góp cá nhân trong repo Day 16
+Synthetic & domain gap,Day 17–18,3,"Hoàn thành cả Day 17 (repo K5-L2B-Lab-Day17--NguyenTuanDung-03345-Synthetic-Sim-GenAI) và Day 18 (day18.ipynb, REPORT.md, experiments/)",Xem lại bảng so sánh kết quả trước/sau augmentation để rút ra 2–3 điểm chính cho Day 24
+Pipeline & active learning,Day 19,3,"Hoàn thành đủ vòng active learning (vòng 2), selections và REPORT.md trong repo Day 19",Kiểm tra lại tiêu chí chọn mẫu uncertainty/diversity để áp dụng khi lọc dữ liệu cabin
+Road elements & SVM,Day 20,2,"Đã nộp phần gán nhãn (commit submit dung ano) trong repo nhóm N06 Day 20",Rà soát lại các ca biên SVM và đối chiếu với RUBRIC.md để đảm bảo đủ tiêu chí
+Gán nhãn DMS & OMS,Day 21–22,2,"Đã hoàn thành review_log.csv và báo cáo 2A202603345_Dung.md ở Day 22 OMS; phần Day 21 DMS chưa thấy commit cá nhân",Kiểm tra lại trạng thái bài nộp/export cá nhân bên repo Day 21 DMS nếu cần bổ sung
+"Cabin: thu, đồng ý, script QC",Day 23,3,"Đã đẩy đủ 8 file lên nhánh feat/prompt-issue gồm prompt_ai.md, issue_list.csv, test_todo1.py, 4 ảnh kiểm tra và báo cáo cá nhân",Tạo PR từ nhánh feat/prompt-issue vào main và kiểm tra CI/review của nhóm trước Day 24
